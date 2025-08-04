@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Health Monitor - Firebase Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef2f7;
+      text-align: center;
+      padding: 40px;
+    }
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      display: inline-block;
+      min-width: 300px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .data {
+      font-size: 1.3em;
+      margin: 15px 0;
+    }
+    .status {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .Normal {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .Medium {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    .Critical {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>💓 Health Monitor</h1>
+    <div class="data">Red Value: <span id="red">Loading...</span></div>
+    <div class="data">IR Value: <span id="ir">Loading...</span></div>
+    <div class="data">Status: <span id="status" class="status">Loading...</span></div>
+  </div>
+
+  <script>
+    const firebaseURL = "https://iot-project-c6a7f-default-rtdb.firebaseio.com/sensorData.json";
+
+    async function fetchData() {
+      try {
+        const response = await fetch(firebaseURL);
+        const data = await response.json();
+
+        // Update HTML with data
+        document.getElementById("red").textContent = data.red || 0;
+        document.getElementById("ir").textContent = data.ir || 0;
+
+        const statusElem = document.getElementById("status");
+        statusElem.textContent = data.status || "Unknown";
+        statusElem.className = `status ${data.status || ""}`;
+      } catch (error) {
+        console.error("Failed to fetch Firebase data:", error);
+        document.getElementById("status").textContent = "Error";
+        document.getElementById("status").className = "status Critical";
+      }
+    }
+
+    // Fetch every 5 seconds
+    fetchData();
+    setInterval(fetchData, 5000);
+  </script>
+
+</body>
+</html>
